@@ -112,29 +112,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             kattis_test_tools::fetch_test_cases(&problem_name, &test_cases_dir)?;
         },
         Ktt::Run{program, answer, test_cases_dir, test_case} => {
-            if answer {
-                if let Some(test_case_path) = test_case {
-                    let test_case_input_path = test_cases_dir.join(test_case_path.with_extension("in"));
-                    kattis_test_tools::run_input(&program, &test_case_input_path, true)?;
-                } else {
-                    kattis_test_tools::run_inputs(&program, &test_cases_dir, true)?;
-                }
+            if let Some(test_case_path) = test_case {
+                let test_case_input_path = kattis_test_tools::in_dir(&test_cases_dir)
+                    .join(test_case_path.with_extension("in"));
+                kattis_test_tools::run_input(&program, &test_case_input_path, answer)?;
             } else {
-                if let Some(test_case_path) = test_case {
-                    let test_case_input_path = test_cases_dir.join(test_case_path.with_extension("in"));
-                    kattis_test_tools::run_input(&program, &test_case_input_path, false)?;
-                } else {
-                    kattis_test_tools::run_inputs(&program, &test_cases_dir, false)?;
-                }
+                kattis_test_tools::run_inputs(&program, &test_cases_dir, answer)?;
             }
         },
         Ktt::Test{program, existing, test_cases_dir, test_case} => {
             if let Some(test_case_path) = test_case {
-                let test_case_input_path = test_cases_dir.join(test_case_path.with_extension("in"));
+                let test_case_input_path = kattis_test_tools::in_dir(&test_cases_dir)
+                    .join(test_case_path.with_extension("in"));
+                let test_case_output_path = kattis_test_tools::out_dir(&test_cases_dir)
+                    .join(test_case_path.with_extension("out"));
                 if !existing {
                     kattis_test_tools::run_input(&program, &test_case_input_path, false)?;
                 }
-                kattis_test_tools::evaluate_output(&test_case_input_path.with_extension("out"))?;
+                kattis_test_tools::evaluate_output(&test_case_output_path)?;
             } else {
                 if !existing {
                     kattis_test_tools::run_inputs(&program, &test_cases_dir, false)?;

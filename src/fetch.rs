@@ -11,6 +11,7 @@ pub fn fetch_test_cases(problem_name: &str, test_cases_dir: &Path) -> Result<(),
     )?;
     easy.write_function(move |data| { 
         zip_extract::extract(std::io::Cursor::new(data), &test_cases_dir, true).expect("Unzipping error");
+        crate::organize_test_cases(&test_cases_dir).expect("Failed to organize test cases");
         Ok(data.len())
     })?;
     easy.perform()?;
